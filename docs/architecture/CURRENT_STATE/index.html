@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1551,7 +1551,7 @@
 
 
 <h1 id="revolushower-estado-atual-confirmado">Revolushower — Estado atual confirmado<a class="headerlink" href="#revolushower-estado-atual-confirmado" title="Permanent link">&para;</a></h1>
-<p><strong>Atualizado em:</strong> 2026-09-22<br />
+<p><strong>Atualizado em:</strong> 2026-12-21<br />
 <strong>Tipo:</strong> fonte atual<br />
 <strong>Escopo:</strong> Fase 1, ESP32 Master e as camadas necessárias para operá-lo.</p>
 <p>Este documento é uma fotografia do checkout atual. O histórico de evolução permanece no Git e em relatórios datados; não deve ser reconstruído aqui. Afirmações de implantação externa registradas em <code>project/STATUS.md</code> são evidências operacionais e precisam ser revalidadas quando a disponibilidade presente for relevante.</p>
@@ -1570,7 +1570,7 @@
 <h2 id="backend-e-banco">Backend e banco<a class="headerlink" href="#backend-e-banco" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Backend Node.js versionado em <code>backend/</code>.</li>
-<li>PostgreSQL com migrations 001–021.</li>
+<li>PostgreSQL com migrations 001–022.</li>
 <li>Sessões persistentes, convites, RBAC, clientes, instalações, dispositivos, auditoria, evidências, checklist, ativação, configuração, comandos, OTA e scheduler estão implementados.</li>
 <li>Distribuição OTA é <strong>por dispositivo e por manifesto publicado manualmente</strong>, não por frota nem por descoberta automática. <code>GET /api/ota/available</code> é uma busca servidor→servidor do backend ao <code>manifest.json</code> do servidor OTA (<code>server.js</code>), sem cache; o painel exibe a versão que está nesse arquivo, que é publicado à mão e pode apontar para qualquer binário da pasta — não é necessariamente o mais novo do disco. <code>POST /api/devices/:deviceId/ota</code> publica <code>OTA_INSTALL</code> para um Master específico; o <code>targetVersion</code> enviado não decide o que é instalado, porque o Master consulta o manifesto por conta própria e recusa se não estiver em estado seguro, se a versão não for estritamente mais nova ou se não bater com o alvo. Consequências: não é possível reinstalar a mesma versão nem fazer downgrade por esse caminho. Liberação por frota não existe — ver <code>OTA-FLEET-001</code>.</li>
 <li>RBAC por catálogo: 50 permissões em 13 contextos definidas em <code>backend/src/permissions.js</code>, administráveis pelo Master Admin na tela <code>/permissoes</code> (<code>GET</code>/<code>PUT /api/permissions</code>). A tabela <code>role_permissions</code> guarda só as exceções ao padrão de fábrica; <code>GET /api/auth/me</code> devolve as permissões efetivas do principal. Ver <code>docs/backend/RBAC_PERMISSIONS.md</code>.</li>
@@ -1684,7 +1684,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
