@@ -1362,6 +1362,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#colocar-o-novo-master-no-circuito-de-testes-verificado-no-codigo-e-na-ec2-em-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Colocar o novo Master no circuito de testes (verificado no código e na EC2 em 2026-12-21)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#riscos-conhecidos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1427,6 +1438,14 @@
 <li><strong>Validar:</strong> reiniciar e ler a serial: Wi-Fi conectado, <code>Device ID derivado do eFuse/MAC</code>, MQTT conectado e <code>Configuracao v26 publicada</code>. Na EC2, conferir no log do Mosquitto (<code>C:\ProgramData\Mosquitto\log\mosquitto.log</code>) a conexão <code>master-&lt;DeviceID&gt;</code>.</li>
 <li><strong>Reverter se algo falhar:</strong> <code>python &lt;esptool.py&gt; --port COMx write_flash 0 C:\AH\backups\master-&lt;MAC&gt;\original.bin</code> (restaura o firmware e os dados originais).</li>
 </ol>
+<h2 id="colocar-o-novo-master-no-circuito-de-testes-verificado-no-codigo-e-na-ec2-em-2026-12-21">Colocar o novo Master no circuito de testes (verificado no código e na EC2 em 2026-12-21)<a class="headerlink" href="#colocar-o-novo-master-no-circuito-de-testes-verificado-no-codigo-e-na-ec2-em-2026-12-21" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>O <code>device_id</code> é automático:</strong> <code>AH_</code> + os 12 dígitos hexadecimais do MAC (ex.: MAC <code>dc:06:75:69:09:34</code> → <code>AH_3409697506DC</code>; o firmware imprime "Device ID derivado do eFuse/MAC"). Ler o MAC no passo 1 já dá o ID.</li>
+<li><strong>Bloqueio conhecido, antes de gravar:</strong> a ACL do Mosquitto (<code>C:\ProgramData\Mosquitto\config\acl</code>) permite ao usuário <code>master-test-001</code> <strong>apenas</strong> <code>master-test-001</code> e <code>AH_3409697506DC</code>. Um ID novo teria as publicações recusadas pelo broker. <strong>Acrescentar à ACL</strong> as 5 linhas do ID novo (read <code>.../commands</code>; write <code>results</code>, <code>state</code>, <code>events</code>, <code>configuration</code>) e recarregar o Mosquitto (reinício breve da tarefa <code>Revolushower Mosquitto</code>; avisar o owner antes, pois derruba o Master de bancada por alguns segundos).</li>
+<li><strong>Wi-Fi:</strong> a rede do local precisa ser configurada no novo Master (2,4 GHz): portal SoftAP (botão GPIO 3 por 3 a 6 s, rede <code>AH_&lt;DeviceID&gt;</code>, <code>http://10.10.0.1</code>) ou app via BLE (6 s ou mais). O Wi-Fi do firmware original não é herdado com segurança, porque o firmware atual limpa chaves NVS legadas.</li>
+<li><strong>Cadastro no backend:</strong> o <code>devices</code> é criado automaticamente na primeira mensagem MQTT aceita (<code>ensureDevice</code>, <code>backend/src/database.js</code>). Depois, no painel (<code>admin.revolushower.com</code>), criar a <strong>instalação</strong> informando o <code>deviceId</code>, preencher o endereço, concluir os checks de ativação e <strong>ativar</strong> (comando <code>ACTIVATE</code>). Só <code>START_PREHEAT</code> remoto exige ativação; botão e sensor funcionam sem ela.</li>
+<li><strong>Verificação:</strong> o heartbeat <code>state=READY</code> aparece no log do Mosquitto e o equipamento aparece no painel; a configuração (v26 padrão) é publicada ao conectar.</li>
+</ul>
 <h2 id="riscos-conhecidos">Riscos conhecidos<a class="headerlink" href="#riscos-conhecidos" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Na primeira inicialização o firmware limpa uma única vez as chaves NVS legadas e os namespaces <code>owp-node</code>/<code>owp-master</code> (<code>MASTER.md</code>, refatoração fase 1). Dados antigos desse equipamento que estejam ali somem; só a cópia do passo 2 os preserva.</li>
