@@ -1642,7 +1642,8 @@
 </ol>
 <h2 id="7-perguntas-para-a-reuniao">7. Perguntas para a reunião<a class="headerlink" href="#7-perguntas-para-a-reuniao" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>O que está ligado na tomada externa do Master na instalação real (o segundo Master, em campo)?</strong> Confirma que ela comanda o aquecedor? Onde a bomba e o aquecedor se ligam fisicamente?</li>
+<li><strong>O que está ligado na tomada externa do Master na instalação real (o segundo Master, em campo)?</strong> Confirma que ela comanda o aquecedor? Onde a bomba e o aquecedor se ligam fisicamente?
+0b. <strong>Qual era a intenção do fornecedor com o corte do aquecedor após fluxo contínuo (<code>maxFlowTimeBeforeHeaterOffMs</code>, padrão 20 s; bloqueio <code>heaterOffWaitTimeMs</code>, padrão 10 s)?</strong> O fluxo contínuo que o sensor mede é o da <strong>recirculação da bomba</strong> ou o do <strong>usuário no chuveiro</strong>? Hipótese do Claude (não validada, <code>TEST-PHYS-002</code>): com a água recirculando, o aquecedor a gás continuaria queimando para reaquecer água que já voltou quente; o corte por tempo estima "tubulação já aquecida" sem medir. Com termômetro, o corte passa a ser por temperatura medida.</li>
 <li>Confirmar o aquecedor (provável Lorenzetti LZ 1600, a gás, de passagem): etiqueta, tensão, forma de alimentação e o que é o "display adaptado"?</li>
 <li>Como ele é "ligado e desligado eletronicamente": por corte de rede, entrada de comando, protocolo digital?</li>
 <li>O termômetro é acessível (sinal analógico, bus, só mostrador/API)? Mede a saída do aquecedor ou outro ponto?</li>
