@@ -1396,10 +1396,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#c-pela-nuvemmqtt-no-do-aquecedor-broker-orquestracao-central" class="md-nav__link">
+  <a href="#c-pela-nuvemmqtt-no-do-aquecedor-broker-inteligencia-na-nuvem-ou-no-master" class="md-nav__link">
     <span class="md-ellipsis">
       
-        C. Pela nuvem/MQTT (nó do aquecedor + broker; orquestração central)
+        C. Pela nuvem/MQTT (nó do aquecedor + broker; inteligência na nuvem ou no Master)
       
     </span>
   </a>
@@ -1510,13 +1510,16 @@
 <strong>Status:</strong> em discussão. <strong>Nenhuma alternativa foi decidida.</strong> Ao decidir, registrar em <code>project/DECISIONS.md</code> e fechar <code>P2-HEAT-001</code> em <code>project/TASKS.md</code>.
 <strong>Legenda:</strong> <em>Fato</em> = verificado na documentação/código do repositório. <em>Dado do owner</em> = informado em conversa, ainda não validado. <em>Opinião</em> = julgamento do Claude. <em>Desconhecido</em> = falta informação.</p>
 <h2 id="1-necessidade">1. Necessidade<a class="headerlink" href="#1-necessidade" title="Permanent link">&para;</a></h2>
-<p><em>Dado do owner.</em> Hoje o Master recebe por MQTT o comando de ligar a bomba; quanto tempo liga e quanto espera vêm do firmware e são configurados pelo instalador, que os deduz por cálculo e pela planta hidráulica, supondo que isso leve a água quente ao chuveiro antes do primeiro uso.</p>
-<p>Nova necessidade: existe um <strong>aquecedor</strong> em separado, ligado e desligado eletronicamente, no mesmo sistema hidráulico da bomba, com <strong>termômetro próprio</strong>. Quer-se que o sistema <strong>leia essa temperatura</strong> e que o Master <strong>coordene aquecedor e bomba</strong>: ligar o aquecimento e a bomba, por um tempo <em>x</em> e em uma ordem <em>y</em>, para ter água quente no chuveiro antes do uso.</p>
-<p>Duas perguntas em aberto: <strong>(1) como levar a temperatura do aquecedor até o Master</strong> e <strong>(2) como ligar e desligar o aquecedor</strong>.</p>
+<p><em>Dado do owner (corrigido em 2026-12-21).</em> São <strong>dois equipamentos distintos</strong> no mesmo circuito hidráulico:
+- <strong>Bomba de recirculação:</strong> movimenta a água no circuito e faz a água quente chegar à ponta <strong>sem abrir a vazão</strong> no chuveiro. É o que o Master comanda hoje: recebe por MQTT o comando de ligar; o tempo ligado e o tempo de espera vêm do firmware e são configurados pelo instalador, que os deduz por cálculo e pela planta hidráulica, supondo que isso leve a água quente ao chuveiro antes do primeiro uso.
+- <strong>Aquecedor:</strong> aquece a água em si. É ligado e desligado eletronicamente e tem <strong>termômetro próprio</strong>.</p>
+<p>A necessidade é que uma <strong>inteligência nossa</strong> coordene os dois (ligar o aquecimento e a bomba, por um tempo <em>x</em> e em uma ordem <em>y</em>, para haver água quente no chuveiro antes do uso). Essa inteligência pode ficar <strong>no Master ou na nuvem</strong>: é uma das decisões da reunião.</p>
+<p>Duas perguntas em aberto: <strong>(1) como levar a temperatura do aquecedor até quem coordena</strong> e <strong>(2) como ligar e desligar o aquecedor</strong>.</p>
 <h2 id="2-o-que-ja-existe-fatos">2. O que já existe (fatos)<a class="headerlink" href="#2-o-que-ja-existe-fatos" title="Permanent link">&para;</a></h2>
 <ul>
-<li>O Master tem <strong>dois relés</strong>: K2 = bomba (GPIO 10) e <strong>K1 = aquecedor (GPIO 6)</strong>. K1 chaveia a <strong>fase da rede</strong> em AQ1/AQ2 (<code>HARDWARE_MASTER.md</code>). Na bancada, o aquecedor é uma <strong>tomada 2P+T</strong> comandada por K1.</li>
-<li>Hoje o K1 funciona como <strong>bloqueio</strong>: o estado normal é <code>HIGH</code> (aquecedor liberado, bobina energizada o tempo todo) e <code>LOW</code> bloqueia. O firmware <strong>não aquece sob demanda</strong>; só bloqueia e desbloqueia (<code>MASTER.md</code>, achados 3, 6 e 7; <code>deactivateHeater()</code> também desliga a bomba).</li>
+<li>A placa do Master tem <strong>dois relés</strong>: K2 (GPIO 10) e K1 (GPIO 6). O repositório os rotula como <strong>K2 = bomba</strong> e <strong>K1 = aquecedor</strong> (<code>HARDWARE_MASTER.md</code>, <code>MASTER.md</code>); K1 chaveia a fase da rede em AQ1/AQ2. Na bancada há uma tomada 2P+T ao lado do gabinete que a documentação chama de "saída do aquecedor, comandada por K1".</li>
+<li><strong>Divergência a resolver:</strong> o owner informa que <strong>o relé do Master é da bomba</strong> e que o aquecedor é um equipamento separado. Esse rótulo de K1 como "aquecedor" e a leitura da tomada vêm de documentação e de <strong>inferência a partir de fotos</strong> (<code>HARDWARE_MASTER.md</code>, seção da bancada), e <strong>o aquecedor nunca foi validado</strong> (<code>TEST-PHYS-002</code>). Portanto <strong>não se deve assumir</strong> que K1 sirva para comandar o aquecedor real. Confirmar o que K1 e a tomada realmente acionam, e se há mesmo um segundo relé em uso, antes de qualquer decisão que dependa dele.</li>
+<li>No firmware, o K1 funciona como <strong>bloqueio</strong> de um "aquecedor": estado normal <code>HIGH</code>, <code>LOW</code> bloqueia. O firmware <strong>não aquece sob demanda</strong> (<code>MASTER.md</code>, achados 3, 6 e 7; <code>deactivateHeater()</code> também desliga a bomba).</li>
 <li>O aquecedor <strong>nunca foi validado em bancada</strong> (<code>TEST-PHYS-002</code>). A bancada é uma <strong>placa Rev 1.1</strong>, e a Rev 2.2 do repositório nunca foi validada fisicamente (<code>HW-001</code>).</li>
 <li><strong>Sensor de fluxo:</strong> contato seco binário em GPIO 4 (sem medição de vazão). Existe o limite <code>maxFlowTimeBeforeHeaterOffMs</code>.</li>
 <li><strong>Temperatura:</strong> não existe sensor nem tela. Está declarada <strong>fora do escopo confirmado</strong> (APP-016, APP-017, APP-025; <code>REQUIREMENTS.md</code>). A documentação prevê espaço para DS18B20 (1-Wire) ou NTC em ADC1 nos GPIOs livres 0 e 2, mas <strong>exige nova revisão de placa</strong>.</li>
@@ -1533,7 +1536,7 @@
 <h2 id="4-alternativas">4. Alternativas<a class="headerlink" href="#4-alternativas" title="Permanent link">&para;</a></h2>
 <h3 id="a-fio-direto-ao-master-nova-revisao-de-placa">A. Fio direto ao Master (nova revisão de placa)<a class="headerlink" href="#a-fio-direto-ao-master-nova-revisao-de-placa" title="Permanent link">&para;</a></h3>
 <p>O Master passa a ter entrada de temperatura e saída para o aquecedor por cabo.
-- <strong>A1 — acionamento:</strong> pelo <strong>K1 que já existe</strong> (se o aquecedor aceita corte da rede como liga/desliga) ou por contato seco/saída de baixa tensão para o comando do aquecedor (se ele tem entrada de habilitação). <em>Desconhecido</em> qual interface o aquecedor oferece.
+- <strong>A1 — acionamento:</strong> por um <strong>relé/contato do Master</strong> (o K1 só serve se a divergência da seção 2 confirmar que ele está livre e adequado; caso contrário, é preciso um novo canal de saída), seja cortando a rede do aquecedor, seja por contato seco ou saída de baixa tensão para uma entrada de habilitação dele. <em>Desconhecido</em> qual interface o aquecedor oferece.
 - <strong>A2 — temperatura:</strong> ler o termômetro do aquecedor (analógico NTC ou digital, se acessível) ou instalar um <strong>sensor próprio</strong> na tubulação (DS18B20/NTC) ligado aos GPIOs livres.
 - <strong>Prós:</strong> sem rádio entre equipamentos; determinístico; falha segura por fiação; um firmware e uma identidade; reutiliza MQTT, OTA e backend.
 - <strong>Contras:</strong> nova revisão de placa (conectores, adaptação de nível, isolação, alimentação do sensor); cabo entre aquecedor e Master (distância, ruído, segurança elétrica); <strong>instalações já feitas não recebem</strong> a mudança; consome flash e corrente da fonte de 3 W, que já está no limite.</p>
@@ -1544,8 +1547,8 @@
 - <strong>Link B3 — Wi-Fi local/MQTT (nó publica no mesmo broker):</strong> reaproveita a pilha existente (ver C).
 - <strong>Prós:</strong> não altera a placa do Master; o nó fica junto do sensor e do atuador; pode ser adicionado em campo.
 - <strong>Contras:</strong> <strong>dois equipamentos</strong> por instalação a produzir, certificar (Anatel), parear, atualizar por OTA e identificar individualmente; mais pontos de falha; define-se o comportamento quando o link cai; custo adicional.</p>
-<h3 id="c-pela-nuvemmqtt-no-do-aquecedor-broker-orquestracao-central">C. Pela nuvem/MQTT (nó do aquecedor + broker; orquestração central)<a class="headerlink" href="#c-pela-nuvemmqtt-no-do-aquecedor-broker-orquestracao-central" title="Permanent link">&para;</a></h3>
-<p>O nó do aquecedor publica a temperatura em <code>dev/devices/{id}/state</code>; quem coordena é o <strong>backend</strong> ou o <strong>próprio Master</strong> assinando o tópico do nó.
+<h3 id="c-pela-nuvemmqtt-no-do-aquecedor-broker-inteligencia-na-nuvem-ou-no-master">C. Pela nuvem/MQTT (nó do aquecedor + broker; inteligência na nuvem ou no Master)<a class="headerlink" href="#c-pela-nuvemmqtt-no-do-aquecedor-broker-inteligencia-na-nuvem-ou-no-master" title="Permanent link">&para;</a></h3>
+<p>O nó do aquecedor publica a temperatura em <code>dev/devices/{id}/state</code>; quem coordena é o <strong>backend</strong> (inteligência na nuvem) ou o <strong>Master</strong> assinando o tópico do nó. O owner admite as duas localizações; a escolha pesa sobre falha segura e dependência de internet.
 - <strong>Prós:</strong> máximo reaproveitamento (MQTT/TLS, ACL, OTA, auditoria); boa visibilidade no painel e no app.
 - <strong>Contras:</strong> laço de controle depende de internet e servidor; latência; o servidor hoje é um único ambiente de desenvolvimento, sem monitoramento. <em>Opinião:</em> aceitável para <strong>supervisão e configuração</strong>, <strong>não</strong> para a lógica de liga/desliga. Essa lógica deve rodar no Master (ou no nó) com tempos-limite locais.</p>
 <h3 id="d-interface-nativa-do-aquecedor">D. Interface nativa do aquecedor<a class="headerlink" href="#d-interface-nativa-do-aquecedor" title="Permanent link">&para;</a></h3>
@@ -1635,6 +1638,7 @@
 </ol>
 <h2 id="7-perguntas-para-a-reuniao">7. Perguntas para a reunião<a class="headerlink" href="#7-perguntas-para-a-reuniao" title="Permanent link">&para;</a></h2>
 <ol>
+<li><strong>O que o relé K1 e a tomada ao lado do gabinete acionam hoje?</strong> O Master tem um segundo relé em uso real? Onde a bomba e o aquecedor ligam fisicamente na instalação típica?</li>
 <li>Qual é o aquecedor (marca, modelo, potência, tensão, passagem ou acumulação)?</li>
 <li>Como ele é "ligado e desligado eletronicamente": por corte de rede, entrada de comando, protocolo digital?</li>
 <li>O termômetro é acessível (sinal analógico, bus, só mostrador/API)? Mede a saída do aquecedor ou outro ponto?</li>
